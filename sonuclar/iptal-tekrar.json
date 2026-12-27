@@ -1,0 +1,26 @@
+{
+ "aciklama": "İptal senaryosunun (admin-pc silme) `gecit.py test` ile art arda tekrarı; paketler 200 ms arayla gönderilir.",
+ "tarih": "2026-12-22",
+ "kosular": [
+  {
+   "kesilme_ms": 1195,
+   "komut_ms": 724
+  },
+  {
+   "kesilme_ms": 1187,
+   "komut_ms": 724
+  },
+  {
+   "kesilme_ms": 1194,
+   "komut_ms": 720
+  },
+  {
+   "kesilme_ms": 1191,
+   "komut_ms": 725
+  },
+  {
+   "kesilme_ms": 1191,
+   "komut_ms": 733
+  }
+ ]
+}

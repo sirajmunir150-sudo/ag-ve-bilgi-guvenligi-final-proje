@@ -1,0 +1,43 @@
+// ─────────────────────────────────────────────────────────────
+//  Geçit · Sıfır Güven Erişim Politikası  (Headscale 0.29, HuJSON)
+//  Varsayılan davranış: REDDET. Burada yazılmayan her akış engellenir.
+// ─────────────────────────────────────────────────────────────
+{
+  // Kimlik grupları: erişim IP adresine değil, KİMLİĞE verilir
+  "groups": {
+    "group:yonetici": ["ayse@"],
+  },
+
+  // Sunucu etiketlerini yalnızca yöneticiler atayabilir
+  "tagOwners": {
+    "tag:web": ["group:yonetici"],
+    "tag:db":  ["group:yonetici"],
+  },
+
+  "acls": [
+    // K1 · Yönetici → Web sunucusu: uygulama + SSH yönetimi
+    {"action": "accept", "src": ["group:yonetici"], "proto": "tcp", "dst": ["tag:web:22,80,443"]},
+
+    // K2 · Yönetici → Veritabanı: yalnızca SSH (PostgreSQL'e doğrudan erişim yok)
+    {"action": "accept", "src": ["group:yonetici"], "proto": "tcp", "dst": ["tag:db:22"]},
+
+    // K3 · Web uygulaması → Veritabanı: yalnızca PostgreSQL
+    {"action": "accept", "src": ["tag:web"], "proto": "tcp", "dst": ["tag:db:5432"]},
+
+    // Ping için ayrı kural gerekmez: Headscale, bir hedefte en az bir porta izni
+    // olan kaynağa ICMP'ye de izin verir (örtük ICMP).
+  ],
+
+  // Politika her yüklendiğinde Headscale bu iddiaları doğrular.
+  // Biri bile tutmazsa yeni politika REDDEDİLİR.
+  "tests": [
+    {"src": "ayse@", "proto": "tcp",
+      "accept": ["tag:web:22", "tag:web:80", "tag:web:443", "tag:db:22"],
+      "deny":   ["tag:db:5432", "tag:db:9100", "tag:web:9100"]},
+    {"src": "tag:web", "proto": "tcp",
+      "accept": ["tag:db:5432"],
+      "deny":   ["tag:db:22", "tag:db:9100"]},
+    {"src": "tag:db", "proto": "tcp",
+      "deny":   ["tag:web:22", "tag:web:80", "tag:web:443"]},
+  ],
+}

@@ -1,0 +1,42 @@
+// ─────────────────────────────────────────────────────────────────────────
+//  ACL ŞABLONU — kimlik/cihaz tabanlı, varsayılan RED (Headscale 0.29, HuJSON)
+//
+//  Yeni bir rol eklerken:
+//    1) groups     → insanlar (kullanıcı adları "@" ile biter)
+//    2) tagOwners  → sunucu rolleri ve o etiketi kimin atayabileceği
+//    3) acls       → yalnızca gereken akış: kaynak kimlik → hedef etiket:port
+//    4) tests      → asla açılmaması gerekenleri "deny" olarak yaz
+//  Uygulamadan önce denetle:  headscale policy check -f acl-sablonu.hujson
+//  Uygula:                    headscale policy set   -f acl-sablonu.hujson
+// ─────────────────────────────────────────────────────────────────────────
+{
+  "groups": {
+    "group:yonetici": ["ayse@"],
+    // "group:gelistirici": ["<kullanici>@"],
+  },
+
+  "tagOwners": {
+    "tag:web":   ["group:yonetici"],
+    "tag:db":    ["group:yonetici"],
+    "tag:yedek": ["group:yonetici"],   // örnek yeni rol: yedekleme sunucusu
+  },
+
+  "acls": [
+    // Kalıp: {"action": "accept", "src": ["<kimlik>"], "proto": "tcp", "dst": ["<etiket>:<port,port>"]},
+
+    // Yönetim erişimi
+    {"action": "accept", "src": ["group:yonetici"], "proto": "tcp", "dst": ["tag:web:22,80,443"]},
+    {"action": "accept", "src": ["group:yonetici"], "proto": "tcp", "dst": ["tag:db:22"]},
+
+    // Uygulama akışları (sunucu → sunucu)
+    {"action": "accept", "src": ["tag:web"],   "proto": "tcp", "dst": ["tag:db:5432"]},
+
+    // Örnek: yedek sunucusu yalnızca veritabanından veri çeker
+    {"action": "accept", "src": ["tag:yedek"], "proto": "tcp", "dst": ["tag:db:5432"]},
+  ],
+
+  "tests": [
+    {"src": "ayse@",   "proto": "tcp", "accept": ["tag:web:443", "tag:db:22"], "deny": ["tag:db:5432"]},
+    {"src": "tag:web", "proto": "tcp", "accept": ["tag:db:5432"],              "deny": ["tag:db:22"]},
+  ],
+}

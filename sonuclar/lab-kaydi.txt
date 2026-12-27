@@ -1,0 +1,270 @@
+Geçit laboratuvar kaydı — 2026-12-22 15:09 · headscale v0.29.8
+
+$ nft -f firewall/kontrol.nft   # kontrol sunucusu
+table inet gecit {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept comment "CLI, metrics (9090) ve gRPC (50443) yalnizca yerel"
+		ct state established,related accept
+		ct state invalid drop
+		iifname "eth0" tcp dport 443 accept comment "Headscale HTTPS + gomulu DERP"
+		iifname "eth0" udp dport 3478 accept comment "STUN (NAT kesfi)"
+		counter packets 0 bytes 0 drop comment "diger her sey"
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+}
+
+$ nft -f firewall/dugum.nft      # admin-pc, web-srv, db-srv
+table inet gecit {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept comment "userspace tailscaled mesh trafigini localhost'a iletir"
+		iifname "tailscale0" accept comment "TUN modunda (gercek makine) ACL tailscaled'de uygulanir"
+		ct state established,related accept
+		ct state invalid drop
+		iifname "eth0" udp dport 41641 accept comment "WireGuard P2P"
+		counter packets 0 bytes 0 drop comment "fiziksel agdan gelen diger her sey"
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}
+
+$ curl --cacert ca.crt https://10.10.0.10/health
+{"status":"pass"}
+
+$ headscale version
+headscale version v0.29.8
+commit: 5aeae67c551d681f79e14be45eddac093c604de8
+build time: 2026-11-26T15:59:10Z
+built with: go1.27.3 linux/amd64
+
+$ headscale users create ayse
+ID | Name | Username | Email | Created            
+1  |      | ayse     |       | 2026-12-22 12:09:42
+
+$ headscale policy set -f deny-all.json   # önce her şeyi reddet
+Policy updated.
+
+$ headscale preauthkeys create --expiration 1h --user 1
+hskey-auth-oEytY3HW…••••
+
+$ [admin-pc] tailscale up --login-server=https://10.10.0.10 --auth-key=hskey-auth-oEytY3HW…•••• --hostname=admin-pc --accept-dns=false
+✔ kayıt başarılı
+
+$ headscale preauthkeys create --expiration 1h --tags tag:web
+hskey-auth-Cbgg2i35…••••
+
+$ [web-srv] tailscale up --login-server=https://10.10.0.10 --auth-key=hskey-auth-Cbgg2i35…•••• --hostname=web-srv --accept-dns=false
+✔ kayıt başarılı
+
+$ headscale preauthkeys create --expiration 1h --tags tag:db
+hskey-auth-FLOdL-Dt…••••
+
+$ [db-srv] tailscale up --login-server=https://10.10.0.10 --auth-key=hskey-auth-FLOdL-Dt…•••• --hostname=db-srv --accept-dns=false
+✔ kayıt başarılı
+
+$ headscale policy set -f policy.hujson   # tests bloğu otomatik doğrulanır
+Policy updated.
+
+$ headscale nodes list   # özet sütunlar
+ID  AD        SAHİP / ETİKET  IPv4        IPv6                BAĞLANTI
+1   admin-pc  ayse@           100.64.0.1  fd7a:115c:a1e0::1   online
+2   web-srv   tag:web         100.64.0.2  fd7a:115c:a1e0::2   online
+3   db-srv    tag:db          100.64.0.3  fd7a:115c:a1e0::3   online
+
+$ grep /machine/register headscale.log   # web-srv'nin kayıt isteği
+2026-12-22T15:09:46+03:00 INF http request method=POST path=/machine/register remote=10.10.0.12:54646 status=200
+
+$ headscale preauthkeys list   # özet sütunlar
+ID  ANAHTAR (ön ek)              TEKRAR  KULLANILDI  SON GEÇERLİLİK (UTC)  SAHİP / ETİKET
+1   hskey-auth-oEytY3HW…••••  hayır   evet        2026-12-22 13:09:42   ayse
+2   hskey-auth-Cbgg2i35…••••  hayır   evet        2026-12-22 13:09:45   tag:web
+3   hskey-auth-FLOdL-Dt…••••  hayır   evet        2026-12-22 13:09:47   tag:db
+
+$ headscale nodes list -o json   # web-srv: sunucuda tutulan AÇIK anahtarlar
+{
+  "given_name": "web-srv",
+  "machine_key": "mkey:582d2a34e03a48e33b4d94a…",
+  "node_key": "nodekey:11b5193fa0e7031b85f0…",
+  "disco_key": "discokey:c8b1c42ef6c32c78926…",
+  "ip_addresses": [
+    "100.64.0.2",
+    "fd7a:115c:a1e0::2"
+  ],
+  "tags": [
+    "tag:web"
+  ],
+  "pre_auth_key": {
+    "id": 2,
+    "used": true
+  }
+}
+
+$ [admin-pc] tailscale status
+100.64.0.1  admin-pc  ayse               linux  -  
+100.64.0.3  db-srv    userid:2147455555  linux  -  
+100.64.0.2  web-srv   userid:2147455555  linux  -
+
+$ [web-srv] tailscale ping db-srv
+pong from db-srv (100.64.0.3) via 10.10.0.13:41641 in 1ms
+
+$ [web-srv] tailscale status
+100.64.0.2  web-srv   tagged-devices  linux  -                                
+100.64.0.1  admin-pc  userid:1        linux  -                                
+100.64.0.3  db-srv    tagged-devices  linux  active; direct 10.10.0.13:41641
+
+$ [bilinmeyen-cihaz] fiziksel ağ taraması — firewall KAPALI
+10.10.0.12:22    AÇIK    GECIT web-srv:22 SSH-2.0-OpenSSH_10.0
+10.10.0.12:80    AÇIK    GECIT web-srv:80 HTTP/1.1 200 OK
+10.10.0.12:443   AÇIK    GECIT web-srv:443 HTTPS 200 OK
+10.10.0.12:9100  AÇIK    GECIT web-srv:9100 node_exporter metrics
+10.10.0.13:22    AÇIK    GECIT db-srv:22 SSH-2.0-OpenSSH_10.0
+10.10.0.13:5432  AÇIK    GECIT db-srv:5432 PostgreSQL 17 hazir
+10.10.0.13:9100  AÇIK    GECIT db-srv:9100 node_exporter metrics
+
+$ [bilinmeyen-cihaz] fiziksel ağ taraması — firewall AÇIK
+10.10.0.12:22    KAPALI  TimeoutError: timed out
+10.10.0.12:80    KAPALI  TimeoutError: timed out
+10.10.0.12:443   KAPALI  TimeoutError: timed out
+10.10.0.12:9100  KAPALI  TimeoutError: timed out
+10.10.0.13:22    KAPALI  TimeoutError: timed out
+10.10.0.13:5432  KAPALI  TimeoutError: timed out
+10.10.0.13:9100  KAPALI  TimeoutError: timed out
+
+$ [admin-pc] tailscale nc <hedef> <port>   # ACL testleri
+web-srv:22               İZİN ✔  (K1)
+web-srv:80               İZİN ✔  (K1)
+web-srv:443              İZİN ✔  (K1)
+web-srv:9100             RED ✘   (varsayılan red)
+db-srv:22                İZİN ✔  (K2)
+db-srv:5432              RED ✘   (varsayılan red)
+db-srv:9100              RED ✘   (varsayılan red)
+web-srv (ping)           İZİN ✔  (K1, örtük ICMP)
+db-srv (ping)            İZİN ✔  (K2, örtük ICMP)
+
+$ [web-srv] tailscale nc <hedef> <port>   # ACL testleri
+admin-pc:22              RED ✘   (varsayılan red)
+db-srv:22                RED ✘   (varsayılan red)
+db-srv:5432              İZİN ✔  (K3)
+db-srv:9100              RED ✘   (varsayılan red)
+admin-pc (ping)          RED ✘   (varsayılan red)
+db-srv (ping)            İZİN ✔  (K3, örtük ICMP)
+
+$ [db-srv] tailscale nc <hedef> <port>   # ACL testleri
+admin-pc:22              RED ✘   (varsayılan red)
+web-srv:22               RED ✘   (varsayılan red)
+web-srv:80               RED ✘   (varsayılan red)
+web-srv:443              RED ✘   (varsayılan red)
+web-srv:9100             RED ✘   (varsayılan red)
+admin-pc (ping)          RED ✘   (varsayılan red)
+web-srv (ping)           RED ✘   (varsayılan red)
+
+$ [vpn-gw] wg show   # klasik VPN geçidi
+interface: wg0
+  public key: tfByeQwJs/iK4oTaAA4HeACZdZuLRarh/H8aylYuzUg=
+  private key: (gizli)
+  listening port: 51820
+
+peer: LB0Tbqaz493RKeRodg6nxqGEnYj+64lv8rtmw4D9ryg=
+  endpoint: 10.10.0.11:59957
+  allowed ips: 10.99.0.2/32
+  latest handshake: Now
+  transfer: 3.43 KiB received, 2.37 KiB sent
+
+$ [admin-pc] WireGuard VPN üzerinden iç ağ taraması
+192.168.50.12:22    ERİŞİLDİ
+192.168.50.12:80    ERİŞİLDİ
+192.168.50.12:443   ERİŞİLDİ
+192.168.50.12:9100  ERİŞİLDİ
+192.168.50.13:22    ERİŞİLDİ
+192.168.50.13:5432  ERİŞİLDİ
+192.168.50.13:9100  ERİŞİLDİ
+
+$ headscale policy set -f hatali.hujson   # ek kural: {"src":["*"],"dst":["*:*"]}
+Error: setting ACL policy: rpc error: code = Unknown desc = setting policy: test(s) failed:
+ayse@ -> tag:db:5432 (tcp): expected DENIED, got ALLOWED
+ayse@ -> tag:db:9100 (tcp): expected DENIED, got ALLOWED
+ayse@ -> tag:web:9100 (tcp): expected DENIED, got ALLOWED
+tag:web -> tag:db:22 (tcp): expected DENIED, got ALLOWED
+tag:web -> tag:db:9100 (tcp): expected DENIED, got ALLOWED
+tag:db -> tag:web:22 (tcp): expected DENIED, got ALLOWED
+tag:db -> tag:web:80 (tcp): expected DENIED, got ALLOWED
+tag:db -> tag:web:443 (tcp): expected DENIED, got ALLOWED
+
+$ headscale policy set -f k1-port80-kapali.json   # K1'den yalnızca 80 çıkarıldı
+Policy updated.
+web-srv:80 yeni bağlantılar ≈611 ms içinde REDDEDİLDİ
+önceden açık web-srv:80 oturumu: SÜRÜYOR (filtre yalnızca yeni SYN paketlerini süzer)
+
+$ headscale policy set -f k1-kapali.json   # K1 tamamen kaldırıldı
+Policy updated.
+yeni bağlantılar ≈509 ms içinde REDDEDİLDİ
+önceden açık oturum: KESİLDİ (eş netmap'ten çıktı)
+[web-srv] tailscale status → admin-pc artık GÖRÜNMÜYOR
+
+$ pkill headscale   # kontrol sunucusu kapalı
+[admin-pc] → web-srv:80   İZİN ✔ (mevcut tünel ve politika sürüyor)
+[admin-pc] → db-srv:5432  RED ✘ (filtre düğümde uygulanmaya devam ediyor)
+
+$ curl --cacert ca.crt https://10.10.0.10/health
+{"status":"pass"}
+
+$ [admin-pc] tailscale nc web-srv 22   # açık oturum (0.2 sn'de bir veri)
+10 paket alındı, oturum canlı…
+
+$ headscale nodes delete -i 1 --force   # dizüstü çalındı!
+Node deleted
+
+$ [admin-pc] açık oturum + yeni bağlantılar
+açık oturum: KESİLDİ ✘ (silmeden 1191 ms sonra veri akışı durdu)
+web-srv:22 yeni bağlantı: RED ✘
+db-srv:22  yeni bağlantı: RED ✘
+
+$ [web-srv] tailscale status   # admin-pc artık eşler arasında yok
+100.64.0.2  web-srv  tagged-devices  linux  -                                                 
+100.64.0.3  db-srv   tagged-devices  linux  active; direct 10.10.0.13:41641, tx 3044 rx 2892
+
+$ [admin-pc] tailscale status
+Logged out.
+
+$ headscale nodes list   # özet sütunlar
+ID  AD        SAHİP / ETİKET  IPv4        IPv6                BAĞLANTI
+2   web-srv   tag:web         100.64.0.2  fd7a:115c:a1e0::2   online
+3   db-srv    tag:db          100.64.0.3  fd7a:115c:a1e0::3   online
+
+$ headscale preauthkeys create --expiration 1h --user 1
+hskey-auth-MreiJ2II…••••
+
+$ [admin-pc] tailscale up --login-server=https://10.10.0.10 --auth-key=hskey-auth-MreiJ2II…•••• --hostname=admin-pc --accept-dns=false
+✔ kayıt başarılı
+
+$ [admin-pc] yeniden kayıt sonrası web-srv:22
+İZİN ✔
+
+$ [bilinmeyen-cihaz] tailscale up --auth-key=<web-srv'nin kullanılmış anahtarı>
+backend error: authkey already used
+
+$ [bilinmeyen-cihaz] tailscale up   # anahtarsız, onay bekler
+To authenticate, visit:
+
+	https://10.10.0.10/register/hskey-authreq-3-SyWU08…••••
+
+timeout waiting for Tailscale service to enter a Running state; check health with "tailscale status"
+
+$ headscale auth reject --auth-id hskey-authreq-3-SyWU08…••••
+Auth request rejected
+
+$ headscale nodes list   # yetkisiz cihaz listede yok
+ID  AD        SAHİP / ETİKET  IPv4        IPv6                BAĞLANTI
+2   web-srv   tag:web         100.64.0.2  fd7a:115c:a1e0::2   online
+3   db-srv    tag:db          100.64.0.3  fd7a:115c:a1e0::3   online
+4   admin-pc  ayse@           100.64.0.1  fd7a:115c:a1e0::1   online

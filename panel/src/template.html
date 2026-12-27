@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FAF8F3">
+<title>Geçit — Sıfır Güven Erişim Geçidi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2339362F'/%3E%3Cpath d='M11 40V22c0-7.2 5.8-13 13-13s13 5.8 13 13v18' fill='none' stroke='%23B69A62' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='3.4' fill='%23FAF8F3'/%3E%3Ccircle cx='19' cy='33' r='3' fill='%23B69A62'/%3E%3Ccircle cx='29' cy='33' r='3' fill='%23B69A62'/%3E%3C/svg%3E">
+<style>
+/*__FONTS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <div>
+    <svg viewBox="0 0 48 48" fill="none">
+      <path class="draw" d="M8 44V22C8 13.2 15.2 6 24 6s16 7.2 16 16v22" stroke="#39362F" stroke-width="2.6" stroke-linecap="round"/>
+      <path class="draw" d="M14 44V23c0-5.5 4.5-10 10-10s10 4.5 10 10v21" stroke="#B69A62" stroke-width="1.2" style="animation-delay:.12s"/>
+      <path class="draw" d="M24 22l-6 12h12z" stroke="#B69A62" stroke-width="1.2" style="animation-delay:.3s"/>
+      <circle class="pop" cx="24" cy="22" r="3" fill="#39362F" style="animation-delay:.45s"/>
+      <circle class="pop" cx="18" cy="34" r="3" fill="#B69A62" style="animation-delay:.55s"/>
+      <circle class="pop" cx="30" cy="34" r="3" fill="#B69A62" style="animation-delay:.65s"/>
+    </svg>
+    <b>Geçit</b>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="#genel" aria-label="Geçit ana sayfa">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M8 44V22C8 13.2 15.2 6 24 6s16 7.2 16 16v22" stroke="#39362F" stroke-width="3" stroke-linecap="round"/>
+        <path d="M14 44V23c0-5.5 4.5-10 10-10s10 4.5 10 10v21" stroke="#B69A62" stroke-width="1.4"/>
+        <path d="M24 22l-6 12h12z" stroke="#B69A62" stroke-width="1.4"/>
+        <circle cx="24" cy="22" r="3.2" fill="#39362F"/><circle cx="18" cy="34" r="3" fill="#B69A62"/><circle cx="30" cy="34" r="3" fill="#B69A62"/>
+      </svg>
+      <span><b>Geçit</b><small>Sıfır Güven Erişim</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Bölümler"></nav>
+    <div class="side-foot">
+      <div class="mode" id="mode" role="status"></div>
+      <button class="btn btn-gold btn-block sm" id="tourBtn" type="button"></button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div>
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 class="page-title" id="title"></h1>
+        <p class="page-sub" id="subtitle"></p>
+      </div>
+      <div class="row" id="topActions"></div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="tour" class="tour" hidden role="dialog" aria-label="Sunum turu"></div>
+<script>window.GECIT_DATA = /*__DATA__*/null;</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

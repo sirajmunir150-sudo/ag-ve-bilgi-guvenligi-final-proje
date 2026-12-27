@@ -1,0 +1,74 @@
+# Geçit · Headscale 0.29 yapılandırması (laboratuvar)
+# __STATE__ yer tutucusu gecit.py tarafından çalışma klasörüyle değiştirilir.
+
+server_url: https://10.10.0.10
+listen_addr: 0.0.0.0:443
+metrics_listen_addr: 127.0.0.1:9090   # yalnızca yerel
+grpc_listen_addr: 127.0.0.1:50443     # yalnızca yerel
+grpc_allow_insecure: false
+
+# Kontrol bağlantıları TS2021 (Noise) ile ayrıca şifrelenir
+noise:
+  private_key_path: __STATE__/noise_private.key
+
+tls_cert_path: __STATE__/tls.crt
+tls_key_path: __STATE__/tls.key
+
+prefixes:
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+  allocation: sequential
+
+# Tamamen kendi kendine barındırma: Tailscale'in DERP sunucuları KULLANILMAZ
+derp:
+  server:
+    enabled: true
+    region_id: 999
+    region_code: "gecit"
+    region_name: "Gecit Gomulu DERP"
+    verify_clients: true
+    stun_listen_addr: "0.0.0.0:3478"
+    private_key_path: __STATE__/derp_server_private.key
+    automatically_add_embedded_derp_region: true
+    ipv4: 10.10.0.10
+  urls: []
+  paths: []
+  auto_update_enabled: false
+
+disable_check_updates: true
+
+# Kullanıcı cihazları 180 günde bir yeniden kimlik doğrular
+node:
+  expiry: 180d
+  ephemeral:
+    inactivity_timeout: 30m
+
+database:
+  type: sqlite
+  sqlite:
+    path: __STATE__/db.sqlite
+    write_ahead_log: true
+
+log:
+  level: info
+  format: text
+
+# database modu: politika `headscale policy set` ile anında uygulanır
+policy:
+  mode: database
+
+dns:
+  magic_dns: true
+  base_domain: gecit.lab
+  override_local_dns: false
+  nameservers:
+    global: []
+
+unix_socket: __STATE__/headscale.sock
+unix_socket_permission: "0770"
+logtail:
+  enabled: false
+taildrop:
+  enabled: false
+auto_update:
+  enabled: false

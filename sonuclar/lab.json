@@ -1,0 +1,871 @@
+{
+  "meta": {
+    "tarih": "2026-12-22 15:09",
+    "headscale": "v0.29.8",
+    "tailscale": "1.106.6",
+    "kernel": "6.1.190+"
+  },
+  "nodes_baslangic": [
+    {
+      "key": "admin",
+      "host": "admin-pc",
+      "role": "Yönetici dizüstü bilgisayarı",
+      "underlay": "10.10.0.11",
+      "ports": [
+        22
+      ],
+      "tags": [],
+      "user": "ayse",
+      "registered": true,
+      "online": true,
+      "id": 1,
+      "ipv4": "100.64.0.1",
+      "ipv6": "fd7a:115c:a1e0::1",
+      "expiry": {
+        "seconds": 1813493383,
+        "nanos": 115865299
+      },
+      "client": "Running"
+    },
+    {
+      "key": "web",
+      "host": "web-srv",
+      "role": "Web sunucusu",
+      "underlay": "10.10.0.12",
+      "ports": [
+        22,
+        80,
+        443,
+        9100
+      ],
+      "tags": [
+        "tag:web"
+      ],
+      "user": null,
+      "registered": true,
+      "online": true,
+      "id": 2,
+      "ipv4": "100.64.0.2",
+      "ipv6": "fd7a:115c:a1e0::2",
+      "expiry": null,
+      "client": "Running"
+    },
+    {
+      "key": "db",
+      "host": "db-srv",
+      "role": "Veritabanı sunucusu",
+      "underlay": "10.10.0.13",
+      "ports": [
+        22,
+        5432,
+        9100
+      ],
+      "tags": [
+        "tag:db"
+      ],
+      "user": null,
+      "registered": true,
+      "online": true,
+      "id": 3,
+      "ipv4": "100.64.0.3",
+      "ipv6": "fd7a:115c:a1e0::3",
+      "expiry": null,
+      "client": "Running"
+    }
+  ],
+  "underlay": {
+    "once": [
+      {
+        "dst": "web",
+        "port": 22,
+        "ok": true,
+        "detail": "GECIT web-srv:22 SSH-2.0-OpenSSH_10.0",
+        "ip": "10.10.0.12"
+      },
+      {
+        "dst": "web",
+        "port": 80,
+        "ok": true,
+        "detail": "GECIT web-srv:80 HTTP/1.1 200 OK",
+        "ip": "10.10.0.12"
+      },
+      {
+        "dst": "web",
+        "port": 443,
+        "ok": true,
+        "detail": "GECIT web-srv:443 HTTPS 200 OK",
+        "ip": "10.10.0.12"
+      },
+      {
+        "dst": "web",
+        "port": 9100,
+        "ok": true,
+        "detail": "GECIT web-srv:9100 node_exporter metrics",
+        "ip": "10.10.0.12"
+      },
+      {
+        "dst": "db",
+        "port": 22,
+        "ok": true,
+        "detail": "GECIT db-srv:22 SSH-2.0-OpenSSH_10.0",
+        "ip": "10.10.0.13"
+      },
+      {
+        "dst": "db",
+        "port": 5432,
+        "ok": true,
+        "detail": "GECIT db-srv:5432 PostgreSQL 17 hazir",
+        "ip": "10.10.0.13"
+      },
+      {
+        "dst": "db",
+        "port": 9100,
+        "ok": true,
+        "detail": "GECIT db-srv:9100 node_exporter metrics",
+        "ip": "10.10.0.13"
+      }
+    ],
+    "sonra": [
+      {
+        "dst": "web",
+        "port": 22,
+        "ok": false,
+        "detail": "TimeoutError: timed out",
+        "ip": "10.10.0.12"
+      },
+      {
+        "dst": "web",
+        "port": 80,
+        "ok": false,
+        "detail": "TimeoutError: timed out",
+        "ip": "10.10.0.12"
+      },
+      {
+        "dst": "web",
+        "port": 443,
+        "ok": false,
+        "detail": "TimeoutError: timed out",
+        "ip": "10.10.0.12"
+      },
+      {
+        "dst": "web",
+        "port": 9100,
+        "ok": false,
+        "detail": "TimeoutError: timed out",
+        "ip": "10.10.0.12"
+      },
+      {
+        "dst": "db",
+        "port": 22,
+        "ok": false,
+        "detail": "TimeoutError: timed out",
+        "ip": "10.10.0.13"
+      },
+      {
+        "dst": "db",
+        "port": 5432,
+        "ok": false,
+        "detail": "TimeoutError: timed out",
+        "ip": "10.10.0.13"
+      },
+      {
+        "dst": "db",
+        "port": 9100,
+        "ok": false,
+        "detail": "TimeoutError: timed out",
+        "ip": "10.10.0.13"
+      }
+    ]
+  },
+  "mesh": [
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 22,
+      "proto": "tcp",
+      "expected": true,
+      "rule": 1,
+      "ok": true,
+      "ms": 34
+    },
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 80,
+      "proto": "tcp",
+      "expected": true,
+      "rule": 1,
+      "ok": true,
+      "ms": 32
+    },
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 443,
+      "proto": "tcp",
+      "expected": true,
+      "rule": 1,
+      "ok": true,
+      "ms": 26
+    },
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 9100,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "admin",
+      "dst": "db",
+      "port": 22,
+      "proto": "tcp",
+      "expected": true,
+      "rule": 2,
+      "ok": true,
+      "ms": 61
+    },
+    {
+      "src": "admin",
+      "dst": "db",
+      "port": 5432,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "admin",
+      "dst": "db",
+      "port": 9100,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "web",
+      "dst": "admin",
+      "port": 22,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "web",
+      "dst": "db",
+      "port": 22,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "web",
+      "dst": "db",
+      "port": 5432,
+      "proto": "tcp",
+      "expected": true,
+      "rule": 3,
+      "ok": true,
+      "ms": 23
+    },
+    {
+      "src": "web",
+      "dst": "db",
+      "port": 9100,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "db",
+      "dst": "admin",
+      "port": 22,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 22,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 80,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 443,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 9100,
+      "proto": "tcp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 0,
+      "proto": "icmp",
+      "expected": true,
+      "rule": 1,
+      "ok": true,
+      "ms": 0.0
+    },
+    {
+      "src": "admin",
+      "dst": "db",
+      "port": 0,
+      "proto": "icmp",
+      "expected": true,
+      "rule": 2,
+      "ok": true,
+      "ms": 0.0
+    },
+    {
+      "src": "web",
+      "dst": "admin",
+      "port": 0,
+      "proto": "icmp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "web",
+      "dst": "db",
+      "port": 0,
+      "proto": "icmp",
+      "expected": true,
+      "rule": 3,
+      "ok": true,
+      "ms": 0.0
+    },
+    {
+      "src": "db",
+      "dst": "admin",
+      "port": 0,
+      "proto": "icmp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 0,
+      "proto": "icmp",
+      "expected": false,
+      "rule": null,
+      "ok": false,
+      "ms": null
+    }
+  ],
+  "mesh_uyumsuz": 0,
+  "vpn": [
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 22,
+      "ok": true
+    },
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 80,
+      "ok": true
+    },
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 443,
+      "ok": true
+    },
+    {
+      "src": "admin",
+      "dst": "web",
+      "port": 9100,
+      "ok": true
+    },
+    {
+      "src": "admin",
+      "dst": "db",
+      "port": 22,
+      "ok": true
+    },
+    {
+      "src": "admin",
+      "dst": "db",
+      "port": 5432,
+      "ok": true
+    },
+    {
+      "src": "admin",
+      "dst": "db",
+      "port": 9100,
+      "ok": true
+    },
+    {
+      "src": "web",
+      "dst": "db",
+      "port": 22,
+      "ok": true
+    },
+    {
+      "src": "web",
+      "dst": "db",
+      "port": 5432,
+      "ok": true
+    },
+    {
+      "src": "web",
+      "dst": "db",
+      "port": 9100,
+      "ok": true
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 22,
+      "ok": true
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 80,
+      "ok": true
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 443,
+      "ok": true
+    },
+    {
+      "src": "db",
+      "dst": "web",
+      "port": 9100,
+      "ok": true
+    }
+  ],
+  "hatali_politika": {
+    "rejected": true,
+    "error": "Error: setting ACL policy: rpc error: code = Unknown desc = setting policy: test(s) failed:\nayse@ -> tag:db:5432 (tcp): expected DENIED, got ALLOWED\nayse@ -> tag:db:9100 (tcp): expected DENIED, got ALLOWED\nayse@ -> tag:web:9100 (tcp): expected DENIED, got ALLOWED\ntag:web -> tag:db:22 (tcp): expected DENIED, got ALLOWED\ntag:web -> tag:db:9100 (tcp): expected DENIED, got ALLOWED\ntag:db -> tag:web:22 (tcp): expected DENIED, got ALLOWED\ntag:db -> tag:web:80 (tcp): expected DENIED, got ALLOWED\ntag:db -> tag:web:443 (tcp): expected DENIED, got ALLOWED"
+  },
+  "politika_degisikligi": {
+    "port": {
+      "uygulandi": true,
+      "acik_oturum_surdu": true,
+      "yayilim_ms": 611
+    },
+    "tum_kural": {
+      "uygulandi": true,
+      "acik_oturum_surdu": false,
+      "yayilim_ms": 509,
+      "admin_gorunur": false
+    }
+  },
+  "kontrol_kesintisi": {
+    "izinli_yol_calisiyor": true,
+    "yasak_yol_kapali": true
+  },
+  "iptal": {
+    "dugum": "admin-pc",
+    "onceki_tick": 10,
+    "oturum_kesildi": true,
+    "kesilme_ms": 1191,
+    "komut_ms": 732,
+    "yeni_baglanti_web": false,
+    "yeni_baglanti_db": false,
+    "netmap_temiz": true,
+    "yeniden_katilim": true
+  },
+  "yetkisiz": {
+    "kullanilmis_anahtar_reddedildi": true,
+    "anahtarsiz_beklemede": true,
+    "yonetici_reddi": true,
+    "dugum_listesinde": false
+  },
+  "firewall_dusurulen": {
+    "web": 8,
+    "db": 6
+  },
+  "nodes": [
+    {
+      "key": "admin",
+      "host": "admin-pc",
+      "role": "Yönetici dizüstü bilgisayarı",
+      "underlay": "10.10.0.11",
+      "ports": [
+        22
+      ],
+      "tags": [],
+      "user": "ayse",
+      "registered": true,
+      "online": true,
+      "id": 4,
+      "ipv4": "100.64.0.1",
+      "ipv6": "fd7a:115c:a1e0::1",
+      "expiry": {
+        "seconds": 1813493430,
+        "nanos": 422199422
+      },
+      "client": "Running"
+    },
+    {
+      "key": "web",
+      "host": "web-srv",
+      "role": "Web sunucusu",
+      "underlay": "10.10.0.12",
+      "ports": [
+        22,
+        80,
+        443,
+        9100
+      ],
+      "tags": [
+        "tag:web"
+      ],
+      "user": null,
+      "registered": true,
+      "online": true,
+      "id": 2,
+      "ipv4": "100.64.0.2",
+      "ipv6": "fd7a:115c:a1e0::2",
+      "expiry": null,
+      "client": "Running"
+    },
+    {
+      "key": "db",
+      "host": "db-srv",
+      "role": "Veritabanı sunucusu",
+      "underlay": "10.10.0.13",
+      "ports": [
+        22,
+        5432,
+        9100
+      ],
+      "tags": [
+        "tag:db"
+      ],
+      "user": null,
+      "registered": true,
+      "online": true,
+      "id": 3,
+      "ipv4": "100.64.0.3",
+      "ipv6": "fd7a:115c:a1e0::3",
+      "expiry": null,
+      "client": "Running"
+    }
+  ],
+  "transcript": [
+    {
+      "phase": "kurulum",
+      "cmd": "nft -f firewall/kontrol.nft   # kontrol sunucusu",
+      "output": "table inet gecit {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tiif \"lo\" accept comment \"CLI, metrics (9090) ve gRPC (50443) yalnizca yerel\"\n\t\tct state established,related accept\n\t\tct state invalid drop\n\t\tiifname \"eth0\" tcp dport 443 accept comment \"Headscale HTTPS + gomulu DERP\"\n\t\tiifname \"eth0\" udp dport 3478 accept comment \"STUN (NAT kesfi)\"\n\t\tcounter packets 0 bytes 0 drop comment \"diger her sey\"\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy drop;\n\t}\n}",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "nft -f firewall/dugum.nft      # admin-pc, web-srv, db-srv",
+      "output": "table inet gecit {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tiif \"lo\" accept comment \"userspace tailscaled mesh trafigini localhost'a iletir\"\n\t\tiifname \"tailscale0\" accept comment \"TUN modunda (gercek makine) ACL tailscaled'de uygulanir\"\n\t\tct state established,related accept\n\t\tct state invalid drop\n\t\tiifname \"eth0\" udp dport 41641 accept comment \"WireGuard P2P\"\n\t\tcounter packets 0 bytes 0 drop comment \"fiziksel agdan gelen diger her sey\"\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy drop;\n\t}\n\n\tchain output {\n\t\ttype filter hook output priority filter; policy accept;\n\t}\n}",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "curl --cacert ca.crt https://10.10.0.10/health",
+      "output": "{\"status\":\"pass\"}",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale version",
+      "output": "headscale version v0.29.8\ncommit: 5aeae67c551d681f79e14be45eddac093c604de8\nbuild time: 2026-11-26T15:59:10Z\nbuilt with: go1.27.3 linux/amd64",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale users create ayse",
+      "output": "ID | Name | Username | Email | Created            \n1  |      | ayse     |       | 2026-12-22 12:09:42",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale policy set -f deny-all.json   # önce her şeyi reddet",
+      "output": "Policy updated.",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale preauthkeys create --expiration 1h --user 1",
+      "output": "hskey-auth-oEytY3HW…••••",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "[admin-pc] tailscale up --login-server=https://10.10.0.10 --auth-key=hskey-auth-oEytY3HW…•••• --hostname=admin-pc --accept-dns=false",
+      "output": "✔ kayıt başarılı",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale preauthkeys create --expiration 1h --tags tag:web",
+      "output": "hskey-auth-Cbgg2i35…••••",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "[web-srv] tailscale up --login-server=https://10.10.0.10 --auth-key=hskey-auth-Cbgg2i35…•••• --hostname=web-srv --accept-dns=false",
+      "output": "✔ kayıt başarılı",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale preauthkeys create --expiration 1h --tags tag:db",
+      "output": "hskey-auth-FLOdL-Dt…••••",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "[db-srv] tailscale up --login-server=https://10.10.0.10 --auth-key=hskey-auth-FLOdL-Dt…•••• --hostname=db-srv --accept-dns=false",
+      "output": "✔ kayıt başarılı",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale policy set -f policy.hujson   # tests bloğu otomatik doğrulanır",
+      "output": "Policy updated.",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale nodes list   # özet sütunlar",
+      "output": "ID  AD        SAHİP / ETİKET  IPv4        IPv6                BAĞLANTI\n1   admin-pc  ayse@           100.64.0.1  fd7a:115c:a1e0::1   online\n2   web-srv   tag:web         100.64.0.2  fd7a:115c:a1e0::2   online\n3   db-srv    tag:db          100.64.0.3  fd7a:115c:a1e0::3   online",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "grep /machine/register headscale.log   # web-srv'nin kayıt isteği",
+      "output": "2026-12-22T15:09:46+03:00 INF http request method=POST path=/machine/register remote=10.10.0.12:54646 status=200",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale preauthkeys list   # özet sütunlar",
+      "output": "ID  ANAHTAR (ön ek)              TEKRAR  KULLANILDI  SON GEÇERLİLİK (UTC)  SAHİP / ETİKET\n1   hskey-auth-oEytY3HW…••••  hayır   evet        2026-12-22 13:09:42   ayse\n2   hskey-auth-Cbgg2i35…••••  hayır   evet        2026-12-22 13:09:45   tag:web\n3   hskey-auth-FLOdL-Dt…••••  hayır   evet        2026-12-22 13:09:47   tag:db",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "headscale nodes list -o json   # web-srv: sunucuda tutulan AÇIK anahtarlar",
+      "output": "{\n  \"given_name\": \"web-srv\",\n  \"machine_key\": \"mkey:582d2a34e03a48e33b4d94a…\",\n  \"node_key\": \"nodekey:11b5193fa0e7031b85f0…\",\n  \"disco_key\": \"discokey:c8b1c42ef6c32c78926…\",\n  \"ip_addresses\": [\n    \"100.64.0.2\",\n    \"fd7a:115c:a1e0::2\"\n  ],\n  \"tags\": [\n    \"tag:web\"\n  ],\n  \"pre_auth_key\": {\n    \"id\": 2,\n    \"used\": true\n  }\n}",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "[admin-pc] tailscale status",
+      "output": "100.64.0.1  admin-pc  ayse               linux  -  \n100.64.0.3  db-srv    userid:2147455555  linux  -  \n100.64.0.2  web-srv   userid:2147455555  linux  -",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "[web-srv] tailscale ping db-srv",
+      "output": "pong from db-srv (100.64.0.3) via 10.10.0.13:41641 in 1ms",
+      "status": "ok"
+    },
+    {
+      "phase": "kurulum",
+      "cmd": "[web-srv] tailscale status",
+      "output": "100.64.0.2  web-srv   tagged-devices  linux  -                                \n100.64.0.1  admin-pc  userid:1        linux  -                                \n100.64.0.3  db-srv    tagged-devices  linux  active; direct 10.10.0.13:41641",
+      "status": "ok"
+    },
+    {
+      "phase": "firewall",
+      "cmd": "[bilinmeyen-cihaz] fiziksel ağ taraması — firewall KAPALI",
+      "output": "10.10.0.12:22    AÇIK    GECIT web-srv:22 SSH-2.0-OpenSSH_10.0\n10.10.0.12:80    AÇIK    GECIT web-srv:80 HTTP/1.1 200 OK\n10.10.0.12:443   AÇIK    GECIT web-srv:443 HTTPS 200 OK\n10.10.0.12:9100  AÇIK    GECIT web-srv:9100 node_exporter metrics\n10.10.0.13:22    AÇIK    GECIT db-srv:22 SSH-2.0-OpenSSH_10.0\n10.10.0.13:5432  AÇIK    GECIT db-srv:5432 PostgreSQL 17 hazir\n10.10.0.13:9100  AÇIK    GECIT db-srv:9100 node_exporter metrics",
+      "status": "err"
+    },
+    {
+      "phase": "firewall",
+      "cmd": "[bilinmeyen-cihaz] fiziksel ağ taraması — firewall AÇIK",
+      "output": "10.10.0.12:22    KAPALI  TimeoutError: timed out\n10.10.0.12:80    KAPALI  TimeoutError: timed out\n10.10.0.12:443   KAPALI  TimeoutError: timed out\n10.10.0.12:9100  KAPALI  TimeoutError: timed out\n10.10.0.13:22    KAPALI  TimeoutError: timed out\n10.10.0.13:5432  KAPALI  TimeoutError: timed out\n10.10.0.13:9100  KAPALI  TimeoutError: timed out",
+      "status": "ok"
+    },
+    {
+      "phase": "acl",
+      "cmd": "[admin-pc] tailscale nc <hedef> <port>   # ACL testleri",
+      "output": "web-srv:22               İZİN ✔  (K1)\nweb-srv:80               İZİN ✔  (K1)\nweb-srv:443              İZİN ✔  (K1)\nweb-srv:9100             RED ✘   (varsayılan red)\ndb-srv:22                İZİN ✔  (K2)\ndb-srv:5432              RED ✘   (varsayılan red)\ndb-srv:9100              RED ✘   (varsayılan red)\nweb-srv (ping)           İZİN ✔  (K1, örtük ICMP)\ndb-srv (ping)            İZİN ✔  (K2, örtük ICMP)",
+      "status": "ok"
+    },
+    {
+      "phase": "acl",
+      "cmd": "[web-srv] tailscale nc <hedef> <port>   # ACL testleri",
+      "output": "admin-pc:22              RED ✘   (varsayılan red)\ndb-srv:22                RED ✘   (varsayılan red)\ndb-srv:5432              İZİN ✔  (K3)\ndb-srv:9100              RED ✘   (varsayılan red)\nadmin-pc (ping)          RED ✘   (varsayılan red)\ndb-srv (ping)            İZİN ✔  (K3, örtük ICMP)",
+      "status": "ok"
+    },
+    {
+      "phase": "acl",
+      "cmd": "[db-srv] tailscale nc <hedef> <port>   # ACL testleri",
+      "output": "admin-pc:22              RED ✘   (varsayılan red)\nweb-srv:22               RED ✘   (varsayılan red)\nweb-srv:80               RED ✘   (varsayılan red)\nweb-srv:443              RED ✘   (varsayılan red)\nweb-srv:9100             RED ✘   (varsayılan red)\nadmin-pc (ping)          RED ✘   (varsayılan red)\nweb-srv (ping)           RED ✘   (varsayılan red)",
+      "status": "ok"
+    },
+    {
+      "phase": "vpn",
+      "cmd": "[vpn-gw] wg show   # klasik VPN geçidi",
+      "output": "interface: wg0\n  public key: tfByeQwJs/iK4oTaAA4HeACZdZuLRarh/H8aylYuzUg=\n  private key: (gizli)\n  listening port: 51820\n\npeer: LB0Tbqaz493RKeRodg6nxqGEnYj+64lv8rtmw4D9ryg=\n  endpoint: 10.10.0.11:59957\n  allowed ips: 10.99.0.2/32\n  latest handshake: Now\n  transfer: 3.43 KiB received, 2.37 KiB sent",
+      "status": "ok"
+    },
+    {
+      "phase": "vpn",
+      "cmd": "[admin-pc] WireGuard VPN üzerinden iç ağ taraması",
+      "output": "192.168.50.12:22    ERİŞİLDİ\n192.168.50.12:80    ERİŞİLDİ\n192.168.50.12:443   ERİŞİLDİ\n192.168.50.12:9100  ERİŞİLDİ\n192.168.50.13:22    ERİŞİLDİ\n192.168.50.13:5432  ERİŞİLDİ\n192.168.50.13:9100  ERİŞİLDİ",
+      "status": "err"
+    },
+    {
+      "phase": "politika",
+      "cmd": "headscale policy set -f hatali.hujson   # ek kural: {\"src\":[\"*\"],\"dst\":[\"*:*\"]}",
+      "output": "Error: setting ACL policy: rpc error: code = Unknown desc = setting policy: test(s) failed:\nayse@ -> tag:db:5432 (tcp): expected DENIED, got ALLOWED\nayse@ -> tag:db:9100 (tcp): expected DENIED, got ALLOWED\nayse@ -> tag:web:9100 (tcp): expected DENIED, got ALLOWED\ntag:web -> tag:db:22 (tcp): expected DENIED, got ALLOWED\ntag:web -> tag:db:9100 (tcp): expected DENIED, got ALLOWED\ntag:db -> tag:web:22 (tcp): expected DENIED, got ALLOWED\ntag:db -> tag:web:80 (tcp): expected DENIED, got ALLOWED\ntag:db -> tag:web:443 (tcp): expected DENIED, got ALLOWED",
+      "status": "ok"
+    },
+    {
+      "phase": "politika",
+      "cmd": "headscale policy set -f k1-port80-kapali.json   # K1'den yalnızca 80 çıkarıldı",
+      "output": "Policy updated.\nweb-srv:80 yeni bağlantılar ≈611 ms içinde REDDEDİLDİ\nönceden açık web-srv:80 oturumu: SÜRÜYOR (filtre yalnızca yeni SYN paketlerini süzer)",
+      "status": "ok"
+    },
+    {
+      "phase": "politika",
+      "cmd": "headscale policy set -f k1-kapali.json   # K1 tamamen kaldırıldı",
+      "output": "Policy updated.\nyeni bağlantılar ≈509 ms içinde REDDEDİLDİ\nönceden açık oturum: KESİLDİ (eş netmap'ten çıktı)\n[web-srv] tailscale status → admin-pc artık GÖRÜNMÜYOR",
+      "status": "ok"
+    },
+    {
+      "phase": "kontrol",
+      "cmd": "pkill headscale   # kontrol sunucusu kapalı",
+      "output": "[admin-pc] → web-srv:80   İZİN ✔ (mevcut tünel ve politika sürüyor)\n[admin-pc] → db-srv:5432  RED ✘ (filtre düğümde uygulanmaya devam ediyor)",
+      "status": "ok"
+    },
+    {
+      "phase": "kontrol",
+      "cmd": "curl --cacert ca.crt https://10.10.0.10/health",
+      "output": "{\"status\":\"pass\"}",
+      "status": "ok"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "[admin-pc] tailscale nc web-srv 22   # açık oturum (0.2 sn'de bir veri)",
+      "output": "10 paket alındı, oturum canlı…",
+      "status": "ok"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "headscale nodes delete -i 1 --force   # dizüstü çalındı!",
+      "output": "Node deleted",
+      "status": "ok"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "[admin-pc] açık oturum + yeni bağlantılar",
+      "output": "açık oturum: KESİLDİ ✘ (silmeden 1191 ms sonra veri akışı durdu)\nweb-srv:22 yeni bağlantı: RED ✘\ndb-srv:22  yeni bağlantı: RED ✘",
+      "status": "err"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "[web-srv] tailscale status   # admin-pc artık eşler arasında yok",
+      "output": "100.64.0.2  web-srv  tagged-devices  linux  -                                                 \n100.64.0.3  db-srv   tagged-devices  linux  active; direct 10.10.0.13:41641, tx 3044 rx 2892",
+      "status": "ok"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "[admin-pc] tailscale status",
+      "output": "Logged out.",
+      "status": "err"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "headscale nodes list   # özet sütunlar",
+      "output": "ID  AD        SAHİP / ETİKET  IPv4        IPv6                BAĞLANTI\n2   web-srv   tag:web         100.64.0.2  fd7a:115c:a1e0::2   online\n3   db-srv    tag:db          100.64.0.3  fd7a:115c:a1e0::3   online",
+      "status": "ok"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "headscale preauthkeys create --expiration 1h --user 1",
+      "output": "hskey-auth-MreiJ2II…••••",
+      "status": "ok"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "[admin-pc] tailscale up --login-server=https://10.10.0.10 --auth-key=hskey-auth-MreiJ2II…•••• --hostname=admin-pc --accept-dns=false",
+      "output": "✔ kayıt başarılı",
+      "status": "ok"
+    },
+    {
+      "phase": "iptal",
+      "cmd": "[admin-pc] yeniden kayıt sonrası web-srv:22",
+      "output": "İZİN ✔",
+      "status": "ok"
+    },
+    {
+      "phase": "yetkisiz",
+      "cmd": "[bilinmeyen-cihaz] tailscale up --auth-key=<web-srv'nin kullanılmış anahtarı>",
+      "output": "backend error: authkey already used",
+      "status": "err"
+    },
+    {
+      "phase": "yetkisiz",
+      "cmd": "[bilinmeyen-cihaz] tailscale up   # anahtarsız, onay bekler",
+      "output": "To authenticate, visit:\n\n\thttps://10.10.0.10/register/hskey-authreq-3-SyWU08…••••\n\ntimeout waiting for Tailscale service to enter a Running state; check health with \"tailscale status\"",
+      "status": "err"
+    },
+    {
+      "phase": "yetkisiz",
+      "cmd": "headscale auth reject --auth-id hskey-authreq-3-SyWU08…••••",
+      "output": "Auth request rejected",
+      "status": "ok"
+    },
+    {
+      "phase": "yetkisiz",
+      "cmd": "headscale nodes list   # yetkisiz cihaz listede yok",
+      "output": "ID  AD        SAHİP / ETİKET  IPv4        IPv6                BAĞLANTI\n2   web-srv   tag:web         100.64.0.2  fd7a:115c:a1e0::2   online\n3   db-srv    tag:db          100.64.0.3  fd7a:115c:a1e0::3   online\n4   admin-pc  ayse@           100.64.0.1  fd7a:115c:a1e0::1   online",
+      "status": "ok"
+    }
+  ]
+}

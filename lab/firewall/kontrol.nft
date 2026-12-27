@@ -1,0 +1,21 @@
+#!/usr/sbin/nft -f
+# Geçit · Headscale kontrol sunucusu güvenlik duvarı
+# Dışarıya yalnızca HTTPS (kontrol + DERP) ve STUN açık. Yönetim API'leri kapalı.
+flush ruleset
+
+table inet gecit {
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iif "lo" accept comment "CLI, metrics (9090) ve gRPC (50443) yalnizca yerel"
+        ct state established,related accept
+        ct state invalid drop
+        iifname "eth0" tcp dport 443 accept comment "Headscale HTTPS + gomulu DERP"
+        iifname "eth0" udp dport 3478 accept comment "STUN (NAT kesfi)"
+        counter drop comment "diger her sey"
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+}

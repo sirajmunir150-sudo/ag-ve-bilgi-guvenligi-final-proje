@@ -1,0 +1,25 @@
+#!/usr/sbin/nft -f
+# Geçit · Mesh düğümü güvenlik duvarı (admin-pc, web-srv, db-srv)
+# İlke: fiziksel ağdan hiçbir servise doğrudan erişim yok; tek giriş şifreli mesh.
+flush ruleset
+
+table inet gecit {
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iif "lo" accept comment "userspace tailscaled mesh trafigini localhost'a iletir"
+        iifname "tailscale0" accept comment "TUN modunda (gercek makine) ACL tailscaled'de uygulanir"
+        ct state established,related accept
+        ct state invalid drop
+        iifname "eth0" udp dport 41641 accept comment "WireGuard P2P"
+        counter drop comment "fiziksel agdan gelen diger her sey"
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}

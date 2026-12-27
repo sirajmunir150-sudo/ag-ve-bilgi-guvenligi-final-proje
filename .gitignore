@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Temporary lab runtime files (if created inside repo)
+/tmp/
+*.log
+*.sock
+*.key
+*.crt
+*.csr
+*.srl
+db.sqlite*
